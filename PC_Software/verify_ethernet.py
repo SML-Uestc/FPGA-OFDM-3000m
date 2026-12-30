@@ -1,4 +1,5 @@
 """Offline and local-only UDP tests. Run from the program folder."""
+import argparse
 import csv
 import socket
 import tempfile
@@ -105,6 +106,13 @@ def local_rx(folder,count=31250):
 
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    options=parser.add_mutually_exclusive_group()
+    options.add_argument("--offline", action="store_true")
+    options.add_argument("--loopback", action="store_true")
+    args=parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        verify(Path(tmp))
-        local_rx(Path(tmp))
+        if not args.loopback:
+            verify(Path(tmp))
+        if not args.offline:
+            local_rx(Path(tmp))
