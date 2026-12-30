@@ -24,12 +24,12 @@ module map(
 	input clk,
 	input rstn,
 	
-	input map_din,                              //Á¬½Ódata_genµÄÊı¾İ£¬Ò»Î»Êı¾İ
-	input map_din_vld,                          //Á¬½Ódata_genµÄdata_valid
-	input map_din_rdy,                          //Á¬½ÓpolitµÄpilot_dout_rdy
+	input map_din,                              //è¿æ¥data_gençš„æ•°æ®ï¼Œä¸€ä½æ•°æ®
+	input map_din_vld,                          //è¿æ¥data_gençš„data_valid
+	input map_din_rdy,                          //è¿æ¥politçš„pilot_dout_rdy
 	
 	output [15:0]map_dout,
-	output reg map_dout_vld,                    //Á¬½ÓpolitµÄpilot_din_vld
+	output reg map_dout_vld,                    //è¿æ¥politçš„pilot_din_vld
 	output map_dout_rdy
     );
 	
@@ -45,45 +45,45 @@ reg			[3:0]		map_din_r		;
 reg			[7:0]		map_dout_Re		;
 reg			[7:0]		map_dout_Im		;
 
-assign	wr_en	 = map_dout_rdy & map_din_vld ;//ÓëÉÏÓÎÎÕÊÖ³É¹¦£¬¿ªÊ¼½ÓÊÕÊı¾İ
-assign	rd_en	 = map_din_rdy & map_dout_vld ;//ÓëÏÂÓÎÎÕÊÖ³É¹¦£¬¿ªÊ¼Êä³ö
-assign	map_dout_rdy = ~full;                  //Ö»Òª²»Âú£¬¾ÍÏòÉÏÓÎgenÄ£¿éÒªÊı¾İ
+assign	wr_en	 = map_dout_rdy & map_din_vld ;//ä¸ä¸Šæ¸¸æ¡æ‰‹æˆåŠŸï¼Œå¼€å§‹æ¥æ”¶æ•°æ®
+assign	rd_en	 = map_din_rdy & map_dout_vld ;//ä¸ä¸‹æ¸¸æ¡æ‰‹æˆåŠŸï¼Œå¼€å§‹è¾“å‡º
+assign	map_dout_rdy = ~full;                  //åªè¦ä¸æ»¡ï¼Œå°±å‘ä¸Šæ¸¸genæ¨¡å—è¦æ•°æ®
 
-//Ê²Ã´Ê±ºòÏòÏÂÓÎ·¢ËÍÓĞĞ§
+//ä»€ä¹ˆæ—¶å€™å‘ä¸‹æ¸¸å‘é€æœ‰æ•ˆ
 always @(posedge clk or negedge rstn)	
 	if(!rstn)
-		map_dout_vld <= 1'b0;                  //¸øpolitÄ£¿éµÄ·¢ËÍ±êÖ¾ÎŞĞ§
-	else if(rd_en)                             //¸øpolitÄ£¿éµÄ·¢ËÍÊı¾İºóÁ¢ÂíÍ£Ö¹·¢ËÍ
+		map_dout_vld <= 1'b0;                  //ç»™politæ¨¡å—çš„å‘é€æ ‡å¿—æ— æ•ˆ
+	else if(rd_en)                             //ç»™politæ¨¡å—çš„å‘é€æ•°æ®åç«‹é©¬åœæ­¢å‘é€
 		map_dout_vld <= 1'b0;
 	else if(full)
-		map_dout_vld <= 1'b1;                  //ÂúÁË¾Í·¢ËÍÓĞĞ§£¬µÈ´ıÏÂÓÎ½ÓÊÕ
+		map_dout_vld <= 1'b1;                  //æ»¡äº†å°±å‘é€æœ‰æ•ˆï¼Œç­‰å¾…ä¸‹æ¸¸æ¥æ”¶
 	
-//½ÓÊÕÍê±Ï£¬¼Ä´æÆ÷×´Ì¬ÎªÂú£¬ÏÂÓÎ¶ÁÈ¡Ö®ºó±ä¿Õ
+//æ¥æ”¶å®Œæ¯•ï¼Œå¯„å­˜å™¨çŠ¶æ€ä¸ºæ»¡ï¼Œä¸‹æ¸¸è¯»å–ä¹‹åå˜ç©º
 always @(posedge clk or negedge rstn)
-	if(!rstn)                                  //ÉÏµç²»Âú
+	if(!rstn)                                  //ä¸Šç”µä¸æ»¡
 		full <= 1'b0;
-	else if(rd_en)                             //ÂúÁË»áµÈ´ıÏÂÓÎ½ÓÊÕ£¬½ÓÊÕºóÇå¿Õ£¬²»Âú
+	else if(rd_en)                             //æ»¡äº†ä¼šç­‰å¾…ä¸‹æ¸¸æ¥æ”¶ï¼Œæ¥æ”¶åæ¸…ç©ºï¼Œä¸æ»¡
 		full <= 1'b0;
-	else if(cnt_last & wr_en)                  //´ÓÉÏÓÎ½ÓÊÕÍêËÄÎ»Êı¾İ£¬ÂúÁË
+	else if(cnt_last & wr_en)                  //ä»ä¸Šæ¸¸æ¥æ”¶å®Œå››ä½æ•°æ®ï¼Œæ»¡äº†
 		full <= 1'b1;
 
-//ÒòÎªgenÄ£¿éÉú³ÉµÄÊÇ4Î»Êı£¬Í¨¹ımap_dinÒ»Î»Ò»Î»´«¹ıÀ´£¬ËùÒÔÒª´«ËÄ´Î
+//å› ä¸ºgenæ¨¡å—ç”Ÿæˆçš„æ˜¯4ä½æ•°ï¼Œé€šè¿‡map_dinä¸€ä½ä¸€ä½ä¼ è¿‡æ¥ï¼Œæ‰€ä»¥è¦ä¼ å››æ¬¡
 always@(posedge clk or negedge rstn)begin
 	if(!rstn)
 		cnt <= 'b0;                            
-	else if(wr_en)                             //´ÓgenÄ£¿é½ÓÊÕÊı¾İÊ±cntÒª¼ÆÊıËÄ´Î£¬½ÓÊÕËÄÎ»Êı
+	else if(wr_en)                             //ä»genæ¨¡å—æ¥æ”¶æ•°æ®æ—¶cntè¦è®¡æ•°å››æ¬¡ï¼Œæ¥æ”¶å››ä½æ•°
 		cnt <= (cnt == cnt_MAX) ? 0 : cnt + 1'b1;
 	else
 		cnt <= cnt;
 end
 
-assign cnt_last = (cnt == cnt_MAX) ? 1 : 0;    //¼ÆÊıÆ÷¼Æµ½4µÄ±êÖ¾Î»£¬°ÑÉÏÓÎËùÓĞËÄÎ»Êı¾İ½ÓÊÕÍê±Ï
+assign cnt_last = (cnt == cnt_MAX) ? 1 : 0;    //è®¡æ•°å™¨è®¡åˆ°4çš„æ ‡å¿—ä½ï¼ŒæŠŠä¸Šæ¸¸æ‰€æœ‰å››ä½æ•°æ®æ¥æ”¶å®Œæ¯•
 	
 always@(posedge clk or negedge rstn ) begin
     if(!rstn) begin 
         map_din_r <= 0;  
     end  
-    else if( wr_en ) begin                     //°Ñ´ÓÉÏÓÎgenÄ£¿é½ÓÊÕµ½Êı¾İÒ»Î»Ò»Î»´æ½ømap_din_rÖĞ
+    else if( wr_en ) begin                     //æŠŠä»ä¸Šæ¸¸genæ¨¡å—æ¥æ”¶åˆ°æ•°æ®ä¸€ä½ä¸€ä½å­˜è¿›map_din_rä¸­
 		case(cnt)
 		0: map_din_r[3] <= map_din;
 		1: map_din_r[2] <= map_din;
@@ -94,15 +94,15 @@ always@(posedge clk or negedge rstn ) begin
     end 
 end	
 
-assign	map_dout = {map_dout_Im, map_dout_Re};  //°ÑÒª·¢ËÍ¸øpolitÏÂÓÎµÄÊı¾İ·ÖÎªÁ½²¿·Ö
+assign	map_dout = {map_dout_Im, map_dout_Re};  //æŠŠè¦å‘é€ç»™politä¸‹æ¸¸çš„æ•°æ®åˆ†ä¸ºä¸¤éƒ¨åˆ†
 
 always@(posedge clk or negedge rstn ) begin
    if(!rstn) begin 
        map_dout_Re  <= 0;
        map_dout_Im  <= 0;
    end
-   else if( full & ~rd_en) begin                //´ÓgenÄ£¿é·¢À´µÄÊı¾İÒÑ¾­½ÓÊÕÍêÁË£¬µ«»¹Ã»Íù
-	   case(map_din_r[1:0])                     //ÏÂÓÎpolit·¢ËÍÊı¾İµÄÊ±ºò,¶ÔÊı¾İ½øĞĞÓ³Éä
+   else if( full & ~rd_en) begin                //ä»genæ¨¡å—å‘æ¥çš„æ•°æ®å·²ç»æ¥æ”¶å®Œäº†ï¼Œä½†è¿˜æ²¡å¾€
+	   case(map_din_r[1:0])                     //ä¸‹æ¸¸politå‘é€æ•°æ®çš„æ—¶å€™,å¯¹æ•°æ®è¿›è¡Œæ˜ å°„
 		   2'b00: map_dout_Im <= 8'b1100_0011;//195 
 		   2'b01: map_dout_Im <= 8'b1110_1100;//236
 		   2'b10: map_dout_Im <= 8'b0011_1101;//61

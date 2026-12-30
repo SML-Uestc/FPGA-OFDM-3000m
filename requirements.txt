@@ -1,0 +1,2 @@
+# Tkinter is supplied by the Python distribution.
+numpy>=1.19.2,<3
