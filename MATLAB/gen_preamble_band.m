@@ -1,5 +1,5 @@
 function gen_preamble_band()
-%GEN_PREAMBLE_BAND  生成 250 点限带前导码（20.0 ~ 188.0 kHz），3000 m 版 / pre250 / gap150
+%GEN_PREAMBLE_BAND  生成 250 点限带前导码（20.0 ~ 188.0 kHz），3000 m 版 / pre250 / 双符号 / gap149
 %
 %   3000 m 版（方案 A）：数据带收到 512 点 FFT 的 bin 11..99 = 19.53 ~ 191.41 kHz。
 %     前导码是一段 1 MS/s 的原始时间序列，直接送 DAC，长度 = N 个采样点。
@@ -8,14 +8,14 @@ function gen_preamble_band()
 %        LO = 5  -> 20.0 kHz      HI = 47 -> 188.0 kHz
 %        前导码占据 20.0 ~ 188.0 kHz，落在数据带（19.53 ~ 191.41 kHz）之内，
 %        带内能量占比接近 100%。
-%     只把前导码长度从 400 改成 250，其余（数据带、7 导频、CP 64、gap 150）不变。
+%     双符号工程复用该前导码，7 个导频，每个数据符号各带 64 点 CP。
 %
 %   序列：采用 CAZAC（Zadoff-Chu 类）chirp，奇数长度和偶数长度分别用对应公式。
 %     单位幅度 -> 带内频谱完全平坦。
 %
 %   输出格式（必须与工程约定一致，RTL 用 $readmemh 读取）：
-%     250 行、大写两字节十六进制、只用 LF 换行、共 250*3 = 750 字节；
-%     字节按有符号 8 位解释，DAC 码 = (128 - byte) mod 256。
+%     250 行、大写两位十六进制、只用 LF 换行、共 250*3 = 750 字节；
+%     字节按有符号 8 位解释，DAC 码 = min(255, 128 - 有符号码值)。
 %
 %   用法：切到本文件所在目录，直接运行
 %       gen_preamble_band
@@ -25,7 +25,7 @@ function gen_preamble_band()
 %                    同时 PREAMBLE_LEN 必须改成 250
 %       (2) 采集侧   prepare_gap_captures.m  的 refFile，以及 numel(ref)==250 的断言
 %       (3) 解调侧   data_analyse_*.m 里加载前导码的 fullfile(script_dir,'<DST>')
-%     另外：本文件长度变了以后，帧周期 = 250 + 64 + 512 + 150 = 976 个 1M 符号。
+%     双符号帧周期 = 250 + 2*(64 + 512) + 149 = 1551 个基带样点。
 
 N   = 250;                                  % 前导码长度 = IFFT 点数
 Fs  = 1e6;                                  % DAC 采样率 1 MS/s（每个 DAC 样点 1 us）

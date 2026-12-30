@@ -34,9 +34,10 @@ dist/
 *.html
 *.csv
 *.of10
-!PC_Software/仿真示例/*.csv
-!PC_Software/仿真示例/*.of10
-!Test_Data/*.of10
+!PC_Software/仿真示例/1M512_3000m_12_23_PRBS31_2.csv
+!PC_Software/仿真示例/1M512_3000m_12_23_PRBS31_7.csv
+!PC_Software/仿真示例/xsim.of10
+!Test_Data/real_wrap.of10
 results/
 连续采集/
 解调_*/
@@ -47,3 +48,9 @@ Thumbs.db
 .env*
 .idea/
 .vscode/
+*.pb
+*.rpx
+*.backup.*
+*.dmp
+*.crash
+*.wcfg
