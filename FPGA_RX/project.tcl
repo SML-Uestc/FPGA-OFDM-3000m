@@ -3,17 +3,13 @@ set root [file dirname [file normalize [info script]]]
 file mkdir $root/build
 cd $root/build
 set proj_name Rec_ad_UDP_10M_180_COMP
-if {[file exists $proj_name/$proj_name.xpr]} {
-    open_project $proj_name/$proj_name.xpr
-} else {
-    create_project $proj_name $proj_name -part xc7a100tfgg484-2
-    set_property target_language Verilog [current_project]
-    set_property XPM_LIBRARIES {XPM_FIFO XPM_CDC XPM_MEMORY} [current_project]
-    add_files -norecurse [glob $root/rtl/*.sv]
-    add_files -fileset constrs_1 -norecurse rtl/ad_10.xdc
-    set_property top ad_10 [current_fileset]
-    update_compile_order -fileset sources_1
-}
+create_project -force $proj_name $proj_name -part xc7a100tfgg484-2
+set_property target_language Verilog [current_project]
+set_property XPM_LIBRARIES {XPM_FIFO XPM_CDC XPM_MEMORY} [current_project]
+add_files -norecurse [glob $root/rtl/*.sv]
+add_files -fileset constrs_1 -norecurse $root/constraints/ad_10.xdc
+set_property top ad_10 [current_fileset]
+update_compile_order -fileset sources_1
 reset_run synth_1
 launch_runs impl_1 -to_step write_bitstream -jobs 4
 wait_on_run impl_1
