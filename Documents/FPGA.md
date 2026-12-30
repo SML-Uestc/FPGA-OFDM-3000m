@@ -30,6 +30,8 @@ if ($LASTEXITCODE) { throw 'RX build failed' }
 
 发送端先调用 `create.tcl`，把四个 XCI 和 `bram_512.coe` 放入保持相对引用的生成目录，再生成 Frame_RAM、IFFT、fifo_generator_0 和 ila_0。`bitstream.tcl` 读取已生成的 IP，完成顶层综合、布局、布线和时序检查。无需复制其他电脑的 IP 产品或 Vivado 缓存。工程文件是 `FPGA_TX/build/ofdm-v6-2/ofdm-v6.xpr`，最终 BIT 以表中独立构建的路径为准。
 
+可选复核命令 `vivado -mode batch -source FPGA_TX/inspect_timing.tcl` 读取本次布线检查点，在 `FPGA_TX/build/bitstream/` 下输出 `bus_skew.rpt`、时钟交互与 DAC 时序报告。
+
 接收端的工程文件是 `FPGA_RX/build/Rec_ad_UDP_10M_180_COMP/Rec_ad_UDP_10M_180_COMP.xpr`。`project.tcl` 同时生成 ADC 输入建立、保持和时钟域交叉检查报告。`ad_10.sv` 在 50 MHz 内部时钟下降沿锁存 ADC 值，送往 ADC 的时钟另外提前 3.125 ns。该补偿值针对当前时钟与引脚配置。
 
 ## 不接开发板也能运行的 RTL 仿真
